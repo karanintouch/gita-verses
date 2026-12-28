@@ -489,3 +489,33 @@ test("desktop: full-screen reading uses the whole window width, not the sidebar'
   assert.ok(width > 1300, `main column should span the window in full screen, got ${Math.round(width)}px`);
   await page.keyboard.press("Escape");
 });
+
+test("full screen hides the Copy verse and Copy link row", async () => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await gotoFresh("?c=2&v=47");
+  await page.click("#focus-btn-d");
+  const display = await page.$eval("#action-row", (el) => getComputedStyle(el).display);
+  assert.equal(display, "none", "copy buttons should not show in full screen");
+  await page.keyboard.press("Escape");
+});
+
+test("full screen centres the chapter and verse heading", async () => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await gotoFresh("?c=2&v=47");
+  await page.click("#focus-btn-d");
+  const align = await page.$eval(".ref-row", (el) => getComputedStyle(el).justifyContent);
+  assert.equal(align, "center", "verse heading should be centred in full screen");
+  await page.keyboard.press("Escape");
+});
+
+test("quick toggles on the verse card switch translation and word-for-word without opening settings", async () => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await gotoFresh("?c=2&v=47");
+  assert.equal(await page.getAttribute('#quick-toggles [data-show="wm"]', "aria-pressed"), "true");
+  await page.click('#quick-toggles [data-show="wm"]');
+  assert.equal(await page.getAttribute('#quick-toggles [data-show="wm"]', "aria-pressed"), "false");
+  assert.ok(await page.evaluate(() => document.getElementById("wm-block").hidden), "word-for-word should be hidden");
+  assert.equal(await page.getAttribute('#show-chips [data-show="wm"]', "aria-pressed"), "false", "settings should agree");
+  const prefs = JSON.parse(await page.evaluate(() => localStorage.getItem("gita-prefs")));
+  assert.equal(prefs.display.wm, false, "the choice should be saved");
+});

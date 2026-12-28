@@ -104,6 +104,13 @@
   body.focus-mode #bottombar,
   body.focus-mode #scrim{ display:none !important; }
   body.focus-mode #app{ grid-template-columns: 1fr; }
+  body.focus-mode #action-row,
+  body.focus-mode #quick-toggles{ display:none; }
+  body.focus-mode .ref-row{ justify-content:center; text-align:center; }
+  body.focus-mode .chap-eyebrow{ text-align:center; margin-bottom:6px; }
+
+  .quick-toggles{ display:flex; flex-wrap:wrap; gap:6px; margin:-4px 0 22px; }
+  .quick-toggles .chip{ font-size:.74rem; padding:6px 11px; }
   body.focus-mode #content-pane{ padding:56px 22px 0; }
   body.focus-mode #card{ max-width:720px; }
   #focus-exit{ display:none; position:fixed; top:12px; right:12px; z-index:60; }
@@ -703,6 +710,13 @@
           <h1 id="verse-title">Bhagavad Gita 2.47</h1>
           <span class="badge i" id="badge-i" hidden>Instruction</span>
           <span class="badge p" id="badge-p" hidden>Promise</span>
+        </div>
+
+        <div class="quick-toggles" id="quick-toggles" role="group" aria-label="Show on this verse">
+          <button class="chip" data-show="sk">Sanskrit</button>
+          <button class="chip" data-show="translit">Transliteration</button>
+          <button class="chip" data-show="translation">Translation</button>
+          <button class="chip" data-show="wm">Word-for-word</button>
         </div>
 
         <div class="block">
@@ -1338,7 +1352,7 @@
   }
 
   function syncSettingsUI(){
-    document.querySelectorAll("#show-chips .chip").forEach(function(c){
+    document.querySelectorAll("#show-chips .chip, #quick-toggles .chip").forEach(function(c){
       c.setAttribute("aria-pressed", state.display[c.dataset.show] ? "true" : "false");
     });
     document.querySelectorAll("#lang-chips .chip").forEach(function(c){
@@ -1366,7 +1380,7 @@
       });
     });
 
-    document.querySelectorAll("#show-chips .chip").forEach(function(c){
+    document.querySelectorAll("#show-chips .chip, #quick-toggles .chip").forEach(function(c){
       c.addEventListener("click", function(){
         var key = c.dataset.show;
         var onCount = Object.keys(state.display).filter(function(k){ return state.display[k]; }).length;
