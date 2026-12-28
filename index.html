@@ -1518,13 +1518,20 @@
     document.getElementById("focus-btn-m").addEventListener("click", focusToggle);
     document.getElementById("focus-btn-d").addEventListener("click", focusToggle);
     document.getElementById("focus-exit").addEventListener("click", function(){ setFocusMode(false); });
-    document.getElementById("card").addEventListener("click", function(e){
-      // a tap on the words toggles full-screen reading; buttons/links inside
-      // the card (copy, etc.) keep their own behaviour, and a text selection
-      // being made is not a tap
+    document.getElementById("content-pane").addEventListener("click", function(e){
+      // buttons, links and text selection keep their own behaviour
       if (e.target.closest("button, a")) return;
       if (String(window.getSelection && window.getSelection())) return;
-      focusToggle();
+      if (!isFocusMode()){
+        // outside full screen, a tap on the words turns full screen on
+        if (e.target.closest("#card")) focusToggle();
+        return;
+      }
+      // in full screen: the outer quarters turn the page, the middle exits
+      var x = e.clientX / window.innerWidth;
+      if (x < 0.25) goDelta(-1);
+      else if (x > 0.75) goDelta(1);
+      else setFocusMode(false);
     });
 
     document.getElementById("menu-btn").addEventListener("click", openMobileSidebar);
@@ -1570,9 +1577,9 @@
     var tip = document.getElementById("focus-tip");
     clearTimeout(focusTipTimer);
     if (on){
-      tip.textContent = "Full screen on — tap the verse to show the menu again.";
+      tip.textContent = "Full screen on — tap the left or right edge to move between verses. Tap the verse to show the menu again.";
       tip.hidden = false;
-      focusTipTimer = setTimeout(function(){ tip.hidden = true; }, 4500);
+      focusTipTimer = setTimeout(function(){ tip.hidden = true; }, 7000);
     } else {
       tip.hidden = true;
     }
