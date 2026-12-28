@@ -96,6 +96,42 @@
     *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
   }
 
+  /* ---------- focus mode (full-screen reading) ---------- */
+  body.focus-mode #sidebar,
+  body.focus-mode #mobile-head,
+  body.focus-mode #filter-pillbar,
+  body.focus-mode #topbar,
+  body.focus-mode #bottombar,
+  body.focus-mode #scrim{ display:none !important; }
+  body.focus-mode #content-pane{ padding:56px 22px 0; }
+  body.focus-mode #card{ max-width:720px; }
+  #focus-exit{ display:none; position:fixed; top:12px; right:12px; z-index:60; }
+  body.focus-mode #focus-exit{ display:flex; }
+
+  /* small, self-dismissing hints (focus tip, swipe tip) */
+  .hint-toast{
+    position:fixed; left:50%; transform:translateX(-50%); bottom:96px; z-index:58;
+    max-width:calc(100% - 32px); padding:10px 14px; border-radius:10px;
+    background:var(--ink); color:var(--surface); font-size:.82rem; line-height:1.4;
+    text-align:center; box-shadow:0 6px 18px hsl(20 20% 8% / .25);
+  }
+  .hint-toast[hidden]{ display:none; }
+  #focus-tip{ bottom:24px; }
+  body.focus-mode #nav-tip{ display:none; }
+
+  #swipe-label{
+    position:absolute; right:12px; top:-19px; pointer-events:none;
+    font-size:.68rem; color:var(--ink-faint); white-space:nowrap;
+  }
+  #swipe-label[hidden]{ display:none; }
+
+  #update-banner{ bottom:24px; }
+  .toast-btn{
+    background:none; border:0; color:inherit; font:inherit; font-weight:700;
+    text-decoration:underline; cursor:pointer; padding:0 0 0 12px;
+  }
+  .sp-version{ font-size:.72rem; color:var(--ink-faint); margin:0; text-align:center; }
+
   /* ---------- app shell ---------- */
   #app{
     height:100vh; height:100dvh;
@@ -628,6 +664,9 @@
       <button class="icon-btn" id="next-m" aria-label="Next verse">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
+      <button class="icon-btn" id="focus-btn-m" aria-label="Full screen reading" title="Full screen reading">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
       <button class="icon-btn" id="settings-btn-m" aria-label="Display settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
@@ -643,6 +682,9 @@
       <button class="nav-btn" id="next-d" style="flex-direction:row-reverse;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="9 18 15 12 9 6"/></svg>
         <span class="tgt" id="next-d-label">2.48</span>
+      </button>
+      <button class="icon-btn" id="focus-btn-d" aria-label="Full screen reading" title="Full screen reading (F)" style="margin-left:2px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
       </button>
       <button class="icon-btn" id="settings-btn-d" aria-label="Display settings" style="margin-left:2px;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -697,6 +739,7 @@
 
     <div id="bottombar">
       <span class="prog" id="prog-mobile"></span>
+      <span id="swipe-label" hidden>← swipe →</span>
       <button class="nav-btn prev" id="prev-b">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
         <span class="tgt" id="prev-b-label">Previous</span>
@@ -714,6 +757,11 @@
     <p class="info-item"><strong>Instructions</strong> — verses where Krishna directs an action: what to do, or how to act.</p>
     <p class="info-item"><strong>Promises</strong> — verses where Krishna assures an outcome: what will come of it.</p>
   </div>
+
+  <button class="icon-btn" id="focus-exit" aria-label="Exit full screen">✕</button>
+  <div class="hint-toast" id="focus-tip" role="status" hidden></div>
+  <div class="hint-toast" id="nav-tip" role="status" hidden>Tip: swipe left or right to move between verses.</div>
+  <div class="hint-toast" id="update-banner" role="status" hidden>A new version of this site is available.<button class="toast-btn" id="update-refresh">Refresh</button><button class="toast-btn" id="update-dismiss">Later</button></div>
 
   <div id="settings-scrim"></div>
   <aside id="settings-panel" aria-label="Display settings" aria-hidden="true">
@@ -750,6 +798,13 @@
       </section>
 
       <section class="sp-section">
+        <p class="sp-label">Gestures</p>
+        <div class="chip-row">
+          <button class="chip" id="tips-toggle" aria-pressed="true">Show swipe tips</button>
+        </div>
+      </section>
+
+      <section class="sp-section">
         <p class="sp-label">Acknowledgements</p>
         <div class="ack-box">
           <p class="ack-text">The classification of verses into Instructions and Promises follows the teaching of</p>
@@ -769,6 +824,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
           Report an issue
         </a>
+      </section>
+
+      <section class="sp-section">
+        <p class="sp-version" id="app-version"></p>
       </section>
     </div>
   </aside>
@@ -806,6 +865,7 @@
     theme: "auto",
     display: { sk: true, translit: true, translation: true, wm: true },
     langs: { en: true, hi: false },
+    tips: true,
     tourIdx: 0
   };
 
@@ -817,11 +877,12 @@
       if (p.theme) state.theme = p.theme;
       if (p.display) Object.assign(state.display, p.display);
       if (p.langs) Object.assign(state.langs, p.langs);
+      if (typeof p.tips === "boolean") state.tips = p.tips;
     }catch(e){}
   }
   function savePrefs(){
     try{
-      localStorage.setItem("gita-prefs", JSON.stringify({ theme: state.theme, display: state.display, langs: state.langs }));
+      localStorage.setItem("gita-prefs", JSON.stringify({ theme: state.theme, display: state.display, langs: state.langs, tips: state.tips }));
     }catch(e){}
   }
 
@@ -1282,10 +1343,16 @@
     document.querySelectorAll("#lang-chips .chip").forEach(function(c){
       c.setAttribute("aria-pressed", state.langs[c.dataset.lang] ? "true" : "false");
     });
+    document.getElementById("tips-toggle").setAttribute("aria-pressed", state.tips ? "true" : "false");
+    updateSwipeHints();
     applyTheme();
   }
 
   function wireSettingsPanel(){
+    document.getElementById("tips-toggle").addEventListener("click", function(){
+      state.tips = !state.tips;
+      syncSettingsUI(); savePrefs();
+    });
     document.getElementById("settings-btn-d").addEventListener("click", openSettings);
     document.getElementById("settings-btn-m").addEventListener("click", openSettings);
     document.getElementById("settings-close").addEventListener("click", closeSettings);
@@ -1318,6 +1385,12 @@
       });
     });
   }
+
+  // Bump this on every release. The page checks the live index.html for a
+  // different value (on load, every 30 minutes, and when the tab is shown
+  // again) and offers a refresh when the site has moved on.
+  var APP_VERSION = "2026.12.28.1";
+  var VERSION_CHECK_MS = 24 * 60 * 60 * 1000;
 
   var TOUR_STEPS = [
     { title:"Browse the Gita", text:"Explore all 18 chapters, or type a reference like 2.47 into Jump to leap straight to a verse.",
@@ -1423,10 +1496,21 @@
   function wireEvents(){
     document.getElementById("prev-d").addEventListener("click", function(){ goDelta(-1); });
     document.getElementById("next-d").addEventListener("click", function(){ goDelta(1); });
-    document.getElementById("prev-b").addEventListener("click", function(){ goDelta(-1); });
-    document.getElementById("next-b").addEventListener("click", function(){ goDelta(1); });
-    document.getElementById("prev-m").addEventListener("click", function(){ goDelta(-1); });
-    document.getElementById("next-m").addEventListener("click", function(){ goDelta(1); });
+    document.getElementById("prev-b").addEventListener("click", function(){ navTap(-1); });
+    document.getElementById("next-b").addEventListener("click", function(){ navTap(1); });
+    document.getElementById("prev-m").addEventListener("click", function(){ navTap(-1); });
+    document.getElementById("next-m").addEventListener("click", function(){ navTap(1); });
+    document.getElementById("focus-btn-m").addEventListener("click", focusToggle);
+    document.getElementById("focus-btn-d").addEventListener("click", focusToggle);
+    document.getElementById("focus-exit").addEventListener("click", function(){ setFocusMode(false); });
+    document.getElementById("card").addEventListener("click", function(e){
+      // a tap on the words toggles full-screen reading; buttons/links inside
+      // the card (copy, etc.) keep their own behaviour, and a text selection
+      // being made is not a tap
+      if (e.target.closest("button, a")) return;
+      if (String(window.getSelection && window.getSelection())) return;
+      focusToggle();
+    });
 
     document.getElementById("menu-btn").addEventListener("click", openMobileSidebar);
     document.getElementById("sidebar-close").addEventListener("click", closeMobileSidebar);
@@ -1450,14 +1534,112 @@
       if (e.target.tagName === "INPUT") return;
       if (e.key === "ArrowRight") goDelta(1);
       if (e.key === "ArrowLeft") goDelta(-1);
-      if (e.key === "Escape") { closeMobileSidebar(); closeSettings(); closeInfoPopover(); }
+      if (e.key === "Escape") {
+        if (isFocusMode()) setFocusMode(false);
+        closeMobileSidebar(); closeSettings(); closeInfoPopover();
+      }
+      if ((e.key === "f" || e.key === "F") && !e.metaKey && !e.ctrlKey && !e.altKey) focusToggle();
     });
+  }
+
+  // Full-screen reading: hides all chrome so only the verse shows. Entered from
+  // the header button, a tap on the verse, or the F key; left by the same
+  // controls, Escape, or the exit button. Where the browser supports it, the
+  // real Fullscreen API is used as well (desktop, Android) — no-op on iPhone.
+  var focusTipTimer = null;
+  function isFocusMode(){ return document.body.classList.contains("focus-mode"); }
+  function focusToggle(){ setFocusMode(!isFocusMode()); }
+  function setFocusMode(on){
+    if (on === isFocusMode()) return;
+    document.body.classList.toggle("focus-mode", on);
+    var tip = document.getElementById("focus-tip");
+    clearTimeout(focusTipTimer);
+    if (on){
+      tip.textContent = "Full screen on — tap the verse to show the menu again.";
+      tip.hidden = false;
+      focusTipTimer = setTimeout(function(){ tip.hidden = true; }, 4500);
+    } else {
+      tip.hidden = true;
+    }
+    try{
+      if (on && document.documentElement.requestFullscreen && !document.fullscreenElement)
+        document.documentElement.requestFullscreen().catch(function(){});
+      else if (!on && document.fullscreenElement && document.exitFullscreen)
+        document.exitFullscreen().catch(function(){});
+    }catch(e){}
+  }
+  // the browser's own Esc (or a system gesture) can leave true fullscreen
+  // without a keydown reaching the page; treat that as leaving focus mode too
+  document.addEventListener("fullscreenchange", function(){
+    if (!document.fullscreenElement && isFocusMode()) setFocusMode(false);
+  });
+
+  // Swipe discoverability. Three quiet cues, all on mobile and all switched
+  // off by the "Show swipe tips" setting: a bottom-bar label that stops after
+  // the first successful swipe; a one-time toast after three button taps; and
+  // nothing else — no repeats, no modals.
+  var NAV_TAPS_KEY = "gita-nav-taps", NAV_TIP_KEY = "gita-tip-nav-shown", SWIPED_KEY = "gita-swiped";
+  var navTipTimer = null;
+  function storageGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function storageSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function updateSwipeHints(){
+    var label = document.getElementById("swipe-label");
+    var tip = document.getElementById("nav-tip");
+    label.hidden = !(state.tips && isMobile() && !storageGet(SWIPED_KEY));
+    if (!state.tips){ tip.hidden = true; clearTimeout(navTipTimer); }
+  }
+  function markSwiped(){ storageSet(SWIPED_KEY, "1"); updateSwipeHints(); }
+  function navTap(delta){
+    goDelta(delta);
+    if (!isMobile() || !state.tips) return;
+    var n = (parseInt(storageGet(NAV_TAPS_KEY), 10) || 0) + 1;
+    storageSet(NAV_TAPS_KEY, String(n));
+    if (n >= 3 && !storageGet(NAV_TIP_KEY)){
+      storageSet(NAV_TIP_KEY, "1");
+      var tip = document.getElementById("nav-tip");
+      tip.hidden = false;
+      clearTimeout(navTipTimer);
+      navTipTimer = setTimeout(function(){ tip.hidden = true; }, 6000);
+    }
   }
 
   // Touch gestures on the reading pane: swipe left/right anywhere to move
   // between verses, or swipe right from the very edge to open the chapter
   // sidebar. Distinguished by where the touch *starts*, so the two never
   // conflict; a large vertical component is treated as a scroll and ignored.
+  function checkForNewVersion(){
+    fetch("index.html", { cache: "no-store" })
+      .then(function(r){ return r.ok ? r.text() : ""; })
+      .then(function(html){
+        var m = html.match(/var APP_VERSION = "(\d[\d.]*)"/);
+        if (!m) return;
+        var latest = m[1];
+        storageSet("gita-last-version-check", String(Date.now()));
+        if (latest === APP_VERSION || storageGet("gita-dismissed-version") === latest) return;
+        var banner = document.getElementById("update-banner");
+        banner.dataset.version = latest;
+        banner.hidden = false;
+      })
+      .catch(function(){});
+  }
+  function wireVersionBanner(){
+    document.getElementById("update-refresh").addEventListener("click", function(){ location.reload(); });
+    document.getElementById("update-dismiss").addEventListener("click", function(){
+      var banner = document.getElementById("update-banner");
+      storageSet("gita-dismissed-version", banner.dataset.version || "");
+      banner.hidden = true;
+    });
+    setInterval(checkForNewVersion, VERSION_CHECK_MS);
+    // coming back to the tab (e.g. after the laptop or phone wakes) counts as
+    // a check, but only if the last one was more than a day ago
+    document.addEventListener("visibilitychange", function(){
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - Number(storageGet("gita-last-version-check") || 0) > VERSION_CHECK_MS) checkForNewVersion();
+    });
+    document.getElementById("app-version").textContent = "Version " + APP_VERSION;
+    checkForNewVersion();
+  }
+
   function wireSwipeGestures(){
     var pane = document.getElementById("content-pane");
     var EDGE_ZONE = 24, H_THRESHOLD = 70, V_TOLERANCE = 60;
@@ -1483,6 +1665,7 @@
       }
       if (Math.abs(dx) < H_THRESHOLD) return;
       if (dx < 0) goDelta(1); else goDelta(-1);
+      markSwiped();
     }, { passive:true });
   }
 
@@ -1511,6 +1694,8 @@
       wireTour();
       wireSwipeGestures();
       syncSettingsUI();
+      window.addEventListener("resize", updateSwipeHints);
+      wireVersionBanner();
       document.getElementById("loading-state").hidden = true;
       document.getElementById("card").hidden = false;
       render(true);

@@ -349,3 +349,134 @@ test("the tour's closing 'With gratitude' step is centered on screen, not spotli
 
   await page.click("#tour-next"); // finish
 });
+
+// ---------- Focus mode + swipe discoverability ----------
+
+// goto() keeps localStorage between tests in this shared page, so reset it
+// for the tests below that depend on first-run state.
+async function gotoFresh(query) {
+  await goto(query);
+  await page.evaluate(() => localStorage.clear());
+  return goto(query);
+}
+
+test("mobile: the Focus button hides the chrome, shows a tip, and tapping the verse exits", async () => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await gotoFresh("?c=2&v=47");
+
+  await page.click("#focus-btn-m");
+  assert.ok(await page.evaluate(() => document.body.classList.contains("focus-mode")), "focus-mode class should be on");
+  const tip = await page.textContent("#focus-tip");
+  assert.match(tip, /tap the verse/i, "entering focus mode should say you can tap the verse");
+
+  await page.click("#card", { position: { x: 20, y: 20 } });
+  assert.ok(!(await page.evaluate(() => document.body.classList.contains("focus-mode"))), "tapping the verse should exit focus mode");
+
+  await page.setViewportSize({ width: 1400, height: 900 });
+});
+
+test("desktop: the Focus button toggles focus mode and Escape exits it", async () => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await gotoFresh("?c=2&v=47");
+
+  await page.click("#focus-btn-d");
+  assert.ok(await page.evaluate(() => document.body.classList.contains("focus-mode")), "focus-mode should be on after the button");
+
+  await page.keyboard.press("Escape");
+  assert.ok(!(await page.evaluate(() => document.body.classList.contains("focus-mode"))), "Escape should exit focus mode");
+});
+
+test("the 'Show swipe tips' setting defaults on and persists when switched off", async () => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await gotoFresh("?c=2&v=47");
+  await openSettings();
+  assert.equal(await page.getAttribute("#tips-toggle", "aria-pressed"), "true", "tips should default to on");
+  await page.click("#tips-toggle");
+  const prefs = JSON.parse(await page.evaluate(() => localStorage.getItem("gita-prefs")));
+  assert.equal(prefs.tips, false, "turning tips off should be saved in gita-prefs");
+  await closeSettings();
+});
+
+test("mobile: after three button taps a one-time swipe tip appears", async () => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await gotoFresh("?c=2&v=47");
+
+  for (let i = 0; i < 3; i++) await page.click("#next-m");
+  await page.waitForSelector("#nav-tip:not([hidden])", { timeout: 2000 });
+  assert.match(await page.textContent("#nav-tip"), /swipe/i);
+
+  // shown once only: dismissed + a flag is stored, so further taps don't re-show it
+  await page.evaluate(() => document.getElementById("nav-tip").hidden = true);
+  for (let i = 0; i < 3; i++) await page.click("#next-m");
+  assert.ok(await page.evaluate(() => document.getElementById("nav-tip").hidden), "the tip should not come back");
+
+  await page.setViewportSize({ width: 1400, height: 900 });
+});
+
+test("mobile: the swipe tip never appears when swipe tips are turned off", async () => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await gotoFresh("?c=2&v=47");
+  await page.evaluate(() => localStorage.setItem("gita-prefs", JSON.stringify({ tips: false })));
+  await goto("?c=2&v=47");
+
+  for (let i = 0; i < 4; i++) await page.click("#next-m");
+  assert.ok(await page.evaluate(() => document.getElementById("nav-tip").hidden), "no tip when tips are off");
+  assert.ok(await page.evaluate(() => document.getElementById("swipe-label").hidden), "no swipe label when tips are off");
+
+  await page.setViewportSize({ width: 1400, height: 900 });
+});
+
+test("mobile: the bottom-bar swipe label shows until the first successful swipe", async () => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await gotoFresh("?c=2&v=47");
+  assert.ok(!(await page.evaluate(() => document.getElementById("swipe-label").hidden)), "label should show on first visit");
+
+  await swipe(300, 400, 100, 400); // successful swipe -> next verse
+  await page.waitForFunction(() => document.getElementById("verse-title").textContent.includes("2.48"));
+  assert.ok(await page.evaluate(() => document.getElementById("swipe-label").hidden), "label should hide after a swipe");
+
+  await goto("?c=2&v=47");
+  assert.ok(await page.evaluate(() => document.getElementById("swipe-label").hidden), "label should stay hidden on later visits");
+
+  await page.setViewportSize({ width: 1400, height: 900 });
+});
+
+// ---------- New-version notice ----------
+
+test("no update banner when the served page is the same version as the one running", async () => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await gotoFresh("?c=2&v=47");
+  await page.waitForTimeout(1200); // let the background version check finish
+  assert.ok(await page.evaluate(() => document.getElementById("update-banner").hidden), "banner should stay hidden");
+});
+
+test("shows an update banner when the site has been republished with a newer version, and dismissing keeps it gone", async () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const current = html.match(/var APP_VERSION = "(\d[\d.]*)"/)[1];
+  const newer = current.replace(/\d+$/, (n) => String(Number(n) + 1));
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.route("**/index.html", (route) => {
+    // only the app's own background version check is served the "new" build;
+    // the page navigation itself still gets the real file
+    if (route.request().resourceType() !== "fetch") return route.continue();
+    route.fulfill({ status: 200, contentType: "text/html", body: html.replace(`var APP_VERSION = "${current}"`, `var APP_VERSION = "${newer}"`) });
+  });
+  try {
+    await goto("?c=2&v=47");
+    await page.evaluate(() => localStorage.clear());
+    await goto("?c=2&v=47");
+    await page.waitForSelector("#update-banner:not([hidden])", { timeout: 5000 });
+    assert.match(await page.textContent("#update-banner"), /new version/i);
+
+    await page.click("#update-dismiss");
+    assert.ok(await page.evaluate(() => document.getElementById("update-banner").hidden), "dismiss should hide the banner");
+
+    await goto("?c=2&v=47");
+    await page.waitForTimeout(1200);
+    assert.ok(await page.evaluate(() => document.getElementById("update-banner").hidden), "a dismissed version should not come back on reload");
+  } finally {
+    await page.unroute("**/index.html");
+  }
+});
