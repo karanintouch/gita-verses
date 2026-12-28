@@ -23,12 +23,18 @@ before(async () => {
       localStorage.setItem("gita-tour-done", "1");
     } catch (e) {}
   });
+  // headless Chrome can really enter full screen, which locks the test window
+  // size; these tests check the page behaviour, so switch the real API off here
+  await page.addInitScript(() => {
+    Element.prototype.requestFullscreen = undefined;
+  });
 });
 
 after(async () => {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));
 });
+
 
 async function goto(query) {
   // Track uncaught exceptions in the app's own JS, not network/resource
@@ -369,7 +375,8 @@ test("mobile: the Focus button hides the chrome, shows a tip, and tapping the ve
   const tip = await page.textContent("#focus-tip");
   assert.match(tip, /tap the verse/i, "entering focus mode should say you can tap the verse");
 
-  await page.click("#card", { position: { x: 20, y: 20 } });
+  // tap the middle of the screen: the outer quarters turn the page instead
+  await page.mouse.click(187, 300);
   assert.ok(!(await page.evaluate(() => document.body.classList.contains("focus-mode"))), "tapping the verse should exit focus mode");
 
   await page.setViewportSize({ width: 1400, height: 900 });
@@ -518,4 +525,34 @@ test("quick toggles on the verse card switch translation and word-for-word witho
   assert.equal(await page.getAttribute('#show-chips [data-show="wm"]', "aria-pressed"), "false", "settings should agree");
   const prefs = JSON.parse(await page.evaluate(() => localStorage.getItem("gita-prefs")));
   assert.equal(prefs.display.wm, false, "the choice should be saved");
+});
+
+test("full screen: tapping the right edge moves to the next verse and the left edge to the previous", async () => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await gotoFresh("?c=2&v=47");
+  await page.click("#focus-btn-m");
+  await page.mouse.click(375 - 20, 400);
+  await page.waitForFunction(() => document.getElementById("verse-title").textContent.includes("2.48"));
+  await page.mouse.click(20, 400);
+  await page.waitForFunction(() => document.getElementById("verse-title").textContent.includes("2.47"));
+  await page.setViewportSize({ width: 1400, height: 900 });
+});
+
+test("outside full screen, tapping an edge of the screen does not change the verse", async () => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await gotoFresh("?c=2&v=47");
+  await page.mouse.click(375 - 20, 400);
+  await page.waitForTimeout(300);
+  assert.equal(await page.textContent("#verse-title"), "Bhagavad Gita 2.47");
+  await page.setViewportSize({ width: 1400, height: 900 });
+});
+
+test("entering full screen shows a tip that mentions the edge taps", async () => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await gotoFresh("?c=2&v=47");
+  await page.click("#focus-btn-m");
+  const tip = await page.textContent("#focus-tip");
+  assert.match(tip, /edges?/i, "the tip should explain that edge taps move between verses");
+  assert.match(tip, /tap the verse/i, "the tip should still say how to get the menu back");
+  await page.setViewportSize({ width: 1400, height: 900 });
 });
