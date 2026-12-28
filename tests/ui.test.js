@@ -480,3 +480,12 @@ test("shows an update banner when the site has been republished with a newer ver
     await page.unroute("**/index.html");
   }
 });
+
+test("desktop: full-screen reading uses the whole window width, not the sidebar's column", async () => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await gotoFresh("?c=2&v=47");
+  await page.click("#focus-btn-d");
+  const width = await page.$eval("#main", (el) => el.getBoundingClientRect().width);
+  assert.ok(width > 1300, `main column should span the window in full screen, got ${Math.round(width)}px`);
+  await page.keyboard.press("Escape");
+});
